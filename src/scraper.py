@@ -4,6 +4,10 @@ from playwright.async_api import async_playwright
 
 
 async def scrape_all_rows(rows):
+    return await scrape_all_rows_with_progress(rows)
+
+
+async def scrape_all_rows_with_progress(rows, progress_callback=None):
     results = []
     total = len(rows)
     async with async_playwright() as playwright:
@@ -16,15 +20,39 @@ async def scrape_all_rows(rows):
         try:
             for index, row in enumerate(rows, start=1):
                 sku = row.get("sku", "") or f"row-{index}"
+                _notify_progress(progress_callback, {
+                    "type": "row_start",
+                    "index": index,
+                    "total": total,
+                    "sku": sku,
+                })
                 print(f"[{index}/{total}] Starting SKU: {sku}", flush=True)
                 page = await context.new_page()
                 try:
                     amazon = await scrape_amazon(page, row)
+                    _notify_progress(progress_callback, {
+                        "type": "marketplace",
+                        "marketplace": "amazon",
+                        "index": index,
+                        "total": total,
+                        "sku": sku,
+                        "status": amazon["status"],
+                        "price": amazon["price"],
+                    })
                     print(
                         f"[{index}/{total}] Amazon: {amazon['status']} | price={_display_price(amazon['price'])}",
                         flush=True,
                     )
                     flipkart = await scrape_flipkart(page, row)
+                    _notify_progress(progress_callback, {
+                        "type": "marketplace",
+                        "marketplace": "flipkart",
+                        "index": index,
+                        "total": total,
+                        "sku": sku,
+                        "status": flipkart["status"],
+                        "price": flipkart["price"],
+                    })
                     print(
                         f"[{index}/{total}] Flipkart: {flipkart['status']} | price={_display_price(flipkart['price'])}",
                         flush=True,
@@ -51,11 +79,21 @@ async def scrape_all_rows(rows):
                         "checked_at_utc": datetime.now(timezone.utc).isoformat(),
                     }
                 )
+                _notify_progress(progress_callback, {
+                    "type": "row_complete",
+                    "index": index,
+                    "total": total,
+                    "sku": sku,
+                })
                 print(f"[{index}/{total}] Finished SKU: {sku}", flush=True)
         finally:
             await context.close()
             await browser.close()
 
+    _notify_progress(progress_callback, {
+        "type": "complete",
+        "total": total,
+    })
     return results
 
 
@@ -207,3 +245,8 @@ def _looks_like_flipkart_challenge(page_title, body_text):
         "restricted access",
     ]
     return any(marker in combined for marker in markers)
+
+
+def _notify_progress(progress_callback, payload):
+    if callable(progress_callback):
+        progress_callback(payload)

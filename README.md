@@ -1,13 +1,17 @@
 # SKU Price Checker Python
 
-Python version of the local price extractor for your Cardio portfolio file.
+Python price extractor with both:
+
+- a CLI script for direct runs
+- a Streamlit upload app for team-friendly CSV and Excel use
 
 ## What It Does
 
 - reads your source file from CSV or Excel
 - supports the Cardio columns `SKU Id`, `FSN`, `ASIN`, `Amazon`, and `Flipkart`
 - fetches visible prices from Amazon and Flipkart
-- writes a new CSV with price results and scrape notes
+- lets users upload CSV or Excel files from a browser
+- exports result files as CSV or Excel
 
 ## Default Input File
 
@@ -21,10 +25,11 @@ By default the script writes:
 
 ## Project Files
 
+- `app.py`: Streamlit upload app
 - `main.py`: command-line entry point
 - `src/file_reader.py`: CSV and Excel loading
 - `src/scraper.py`: Playwright scraping logic
-- `src/exporter.py`: CSV export
+- `src/exporter.py`: CSV and Excel export
 
 ## Install Python
 
@@ -45,7 +50,27 @@ python -m pip install -r requirements.txt
 python -m playwright install chromium
 ```
 
-## Run
+## Run The Upload App
+
+Start the browser app:
+
+```powershell
+python -m streamlit run app.py
+```
+
+Then open the local URL shown by Streamlit, usually:
+
+`http://localhost:8501`
+
+App flow:
+
+1. Upload `.csv` or `.xlsx`
+2. Optionally enter a sheet name for Excel
+3. Optionally filter to one SKU
+4. Run the scrape
+5. Download the result as CSV or Excel
+
+## Run The CLI
 
 Run for all rows in the default Cardio file:
 

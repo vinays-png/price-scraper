@@ -36,6 +36,15 @@
         "cwd": "${workspaceFolder}"
       },
       "problemMatcher": []
+    },
+    {
+      "label": "Run Price Scraper App",
+      "type": "shell",
+      "command": ".\\.venv\\Scripts\\python.exe -m streamlit run app.py",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
     }
   ]
 }
